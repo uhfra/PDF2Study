@@ -268,3 +268,40 @@ test('quiz preserves uppercase acronyms and scoring',()=>{
   assert.equal(result['aria-label'],'DNA. La tua risposta \u00e8 corretta');
   assert.equal(find(n=>n.className==='answer').textContent,'Esatto!');
 });
+
+test('review rejects empty and oversized PDFs without losing edits, then accepts 20 MB',async t=>{
+  const root=get('reviewRoot');
+  editor(root,[{prompt:'Original',answer:'Leaves',page:1,text:'Leaves absorb sunlight.'}],true);
+  const draft=root.querySelector('textarea');
+  draft.value='Edited question';
+  draft.oninput();
+
+  let loads=0;
+  globalThis.loadReader=async()=>{
+    loads++;
+    return {getDocument:()=>({
+      promise:Promise.resolve({numPages:1,getPage:async()=>({
+        getTextContent:async()=>({items:[{str:'Chlorophyll absorbs sunlight inside chloroplasts.',transform:[1,0,0,1,0,0]}]}),
+        cleanup(){}
+      })}),
+      destroy(){}
+    })};
+  };
+  t.after(()=>{delete globalThis.loadReader;});
+  const choose=async size=>{
+    const file={name:'notes.pdf',size,arrayBuffer:async()=>new ArrayBuffer(1)};
+    const target={files:[file],value:file.name};
+    await get('reviewFile').onchange({target});
+    assert.equal(target.value,'');
+    assert.ok(!get('reviewUpload').disabled);
+    return get('reviewSource').textContent;
+  };
+  for (const [size,message] of [[0,/empty/i],[20_000_001,/20 MB/]]) {
+    assert.match(await choose(size),message);
+    assert.equal(loads,0);
+    assert.equal(root.querySelector('textarea').value,'Edited question');
+  }
+  assert.equal(await choose(20_000_000),'notes.pdf');
+  assert.equal(loads,1);
+  assert.notEqual(root.querySelector('textarea'),draft);
+});

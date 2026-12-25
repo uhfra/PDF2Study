@@ -272,6 +272,10 @@ $('reviewFile').onchange=async e=>{
     status.textContent='Select a PDF up to 20 MB. The previous cards are unchanged.';
     return;
   }
+  if (file.size===0) {
+    status.textContent='This PDF is empty. Choose another file. The previous cards are unchanged.';
+    return;
+  }
   $('reviewUpload').disabled=true;
   try {
     status.textContent='Reading locally…';
