@@ -4,6 +4,7 @@ import {readPdf,study,shuffle} from './study.mjs';
 
 const $ = id => document.getElementById(id);
 const work = $('work');
+const notes = $('notes');
 const modes = ['Sintesi','Flashcard','Quiz','Orale','Mappa'];
 const demoText = `La fotosintesi permette alle piante di trasformare l’energia luminosa in energia chimica. Nelle cellule vegetali la fotosintesi avviene nei cloroplasti, organuli che contengono la clorofilla. La clorofilla assorbe soprattutto la luce rossa e blu e riflette parte della luce verde.
 
@@ -36,7 +37,6 @@ function extract(item) {
 }
 
 function status(msg='',error=false) {
-  $('status').hidden = !msg;
   $('status').className = error ? 'error' : '';
   $('status').textContent = msg;
 }
@@ -46,7 +46,7 @@ function inputMode(pdf) {
   $('pdfTab').setAttribute('aria-pressed',String(pdf));
   $('textTab').setAttribute('aria-pressed',String(!pdf));
   status();
-  if (!pdf) $('notes').focus();
+  if (!pdf) notes.focus();
 }
 function prepare(data,title) {
   size = 6;
@@ -226,15 +226,27 @@ function saveNotes() {
 modes.forEach((label,i)=>$('modes').append(button(label,()=>choose(i))));
 $('pdfTab').onclick=()=>inputMode(true);
 $('textTab').onclick=()=>inputMode(false);
+notes.onpaste=event=>{
+  const text=event.clipboardData?.getData('text/plain');
+  if (!text) return;
+  // A paste replaces the selection. A textarea counts CRLF as one newline.
+  const kept=notes.value.length-(notes.selectionEnd-notes.selectionStart);
+  if (kept+text.replace(/\r\n/g,'\n').length<=notes.maxLength) return;
+  event.preventDefault();
+  status('Limite superato. Appunti invariati. Incolla un brano più breve.',true);
+};
+notes.oninput=()=>{
+  if ($('status').className==='error') status();
+};
 $('sample').onclick=()=>pasted(demoText,'La fotosintesi');
-$('start').onclick=()=>pasted($('notes').value,'I miei appunti');
+$('start').onclick=()=>pasted(notes.value,'I miei appunti');
 $('info').onclick=()=>$('about').showModal();
 $('save').onclick=saveNotes;
 $('reset').onclick=()=>{
   pages=material=sessions=activeReview=null;
   $('reviewRoot').replaceChildren();
   work.replaceChildren();
-  $('title').textContent=$('meta').textContent=$('notes').value='';
+  $('title').textContent=$('meta').textContent=notes.value='';
   $('desk').hidden=true;
   $('home').hidden=false;
   inputMode(true);

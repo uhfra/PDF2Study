@@ -36,10 +36,13 @@
       </button>
     </div>
     <div id="textPanel" hidden>
-      <textarea id="notes" aria-label="Appunti" maxlength="500000" placeholder="Incolla qui il testo da studiare…"></textarea>
-      <button class="primary" id="start">Prepara il ripasso</button>
+      <textarea id="notes" aria-label="Appunti" aria-describedby="notesLimit" maxlength="500000" placeholder="Incolla qui il testo da studiare…"></textarea>
+      <div class="row">
+        <small id="notesLimit">Massimo 500.000 caratteri.</small>
+        <button class="primary" id="start">Prepara il ripasso</button>
+      </div>
     </div>
-    <p id="status" role="status" hidden></p>
+    <p id="status" role="status"></p>
   </div>
   <aside class="lesson" aria-label="Lezione di esempio">
     <span class="eyebrow">Lezione di esempio</span>
