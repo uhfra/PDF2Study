@@ -365,6 +365,24 @@ for (const [en,selected,incomplete] of [
   });
 }
 
+test('concept map and notes keep acronyms uppercase and other words lowercase',async t=>{
+  document.body=new NodeDouble('body');
+  t.after(()=>{delete document.body;});
+  let download;
+  t.mock.method(URL,'createObjectURL',blob=>{download=blob; return 'blob:notes';});
+  t.mock.method(globalThis,'setTimeout',()=>0);
+  get('notes').value='Il DNA e RNA sono Acidi nucleici.';
+  get('start').onclick();
+
+  get('save').onclick();
+  const notes=await download.text();
+  assert.equal(notes.split('\nMAPPA\n')[1],'DNA → nucleici, acidi, RNA (Appunti)');
+
+  select(4);
+  const title=find(n=>n.className==='branch').children[0];
+  assert.deepEqual(title.children.map(n=>n.textContent),['nucleici','acidi','RNA']);
+});
+
 test('quiz preserves uppercase acronyms and scoring',()=>{
   get('notes').value='Il DNA contiene informazioni genetiche. La cellula produce energia chimica.';
   get('start').onclick();
