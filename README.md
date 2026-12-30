@@ -14,15 +14,15 @@
 2. On the card about stomata, change the front to “What do stomata do?” and the back to “Regulate gas exchange in leaves.” Check the source on page 2.
 3. Exclude one card and choose **Download TSV**. You should get three rows. [Compare with the four original cards](examples/leaves.tsv). Choose JSON to keep the source passages too.
 
+**Use Anki?** [Import three biology cards into Anki Desktop](docs/anki.md) and check the accents and page references.
+
 The full study app is in Italian. It also offers quizzes, summaries, concept maps and oral practice. Use PDFs with selectable text. Scans need OCR first.
 
 If the offline editor helps you study, **star this repository** to find it again. [Report an extraction problem](https://github.com/uhfra/PDF2Study/issues/new?template=problema.md) with an invented example instead of sharing private notes.
 
 ## Make your first contribution
 
-**Use Anki?** [Test a three-card import and write a short guide (#31)](https://github.com/uhfra/PDF2Study/issues/31). Start with the biology example above. You can do this without installing Node.js.
-
-**Prefer JavaScript?** Pick one of these tasks. The first two include a command you can run from a fresh checkout.
+Pick one of these tasks. The first two include a command you can run from a fresh checkout.
 
 | Task | What to check | Start here |
 | --- | --- | --- |
