@@ -419,6 +419,41 @@ for (const en of [false,true]) {
   });
 }
 
+test('the print sheet follows edits, exclusions, select all and reset',()=>{
+  const root=new NodeDouble('div');
+  const cards=[
+    {prompt:'Which pigment?',answer:'Chlorophyll',page:7,text:'Original sentence.'},
+    {prompt:'Which organ?',answer:'Roots',page:12,text:'Another sentence.'}
+  ];
+  editor(root,cards,true);
+  const sheets=root.all().filter(n=>n.className==='print-card');
+  const visible=()=>sheets.filter(n=>!n.hidden).map(n=>n.children.map(c=>c.textContent));
+  const first=['Card 1 · Page 7','Which pigment?','Chlorophyll'];
+  const second=['Card 2 · Page 12','Which organ?','Roots'];
+  assert.deepEqual(visible(),[first,second]);
+  const [front,back]=root.querySelectorAll('textarea');
+  front.value='Perché è verde?'; front.oninput();
+  back.value='Una foglia è verde.\n'.repeat(80)+'<fine>'; back.oninput();
+  const edited=[first[0],front.value,back.value];
+  const [one,two]=checkboxes(root);
+  two.checked=false; two.onchange();
+  assert.deepEqual(visible(),[edited]);
+  one.checked=false; one.onchange();
+  assert.deepEqual(visible(),[]);
+  root.all().find(n=>n.textContent==='Select all').onclick();
+  assert.deepEqual(visible(),[edited,second]);
+  root.all().find(n=>n['aria-label']==='Reset card 1').onclick();
+  assert.deepEqual(visible(),[first,second]);
+});
+
+test('Italian print captions distinguish pasted notes from PDF pages',()=>{
+  const root=new NodeDouble('div');
+  const card={prompt:'Quale parte?',answer:'Le foglie',text:'Le foglie sono verdi.'};
+  editor(root,[card,{...card,page:4}]);
+  const captions=root.all().filter(n=>n.className==='print-card').map(n=>n.children[0].textContent);
+  assert.deepEqual(captions,['Carta 1 · Appunti','Carta 2 · Pagina 4']);
+});
+
 test('review can restore all excluded cards without losing edits or bypassing validation',()=>{
   for (const en of [false,true]) {
     const root=new NodeDouble('div');

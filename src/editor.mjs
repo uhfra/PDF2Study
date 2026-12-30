@@ -90,12 +90,19 @@ export function editor(root,cards,en=false) {
     include.type='checkbox';
     include.checked=true;
     const label=el('label','check');
-    label.append(include,el('span','',msg('Carta ','Card ')+(index+1)));
+    const name=msg('Carta ','Card ')+(index+1);
+    const source=card.page?msg('Pagina ','Page ')+card.page:msg('Appunti','Notes');
+    label.append(include,el('span','',name));
     const restore=el('button','link',msg('Ripristina','Reset'));
     restore.setAttribute('aria-label',msg('Ripristina carta ','Reset card ')+(index+1));
     caption.append(label,restore);
+    // Textareas can clip scrolled content on paper. Let plain text flow across pages.
+    const printCard=el('section','print-card');
+    const printFront=el('p','',card.prompt);
+    const printBack=el('p','',card.answer);
+    printCard.append(el('strong','',name+' · '+source),printFront,printBack);
     const fields=el('div','draft-fields');
-    function input(key,title) {
+    function input(key,title,printed) {
       const field=el('label','',title);
       const area=el('textarea');
       area.rows=2;
@@ -103,6 +110,7 @@ export function editor(root,cards,en=false) {
       area.setAttribute('aria-label',title+' '+(index+1));
       area.oninput=()=>{
         review.update(index,{[key]:area.value});
+        printed.textContent=area.value;
         area.setAttribute('aria-invalid',String(!cleanText(area.value)));
         refresh();
       };
@@ -110,12 +118,12 @@ export function editor(root,cards,en=false) {
       fields.append(field);
       return area;
     }
-    const front=input('prompt',msg('Fronte','Front'));
-    const back=input('answer',msg('Retro','Back'));
+    const front=input('prompt',msg('Fronte','Front'),printFront);
+    const back=input('answer',msg('Retro','Back'),printBack);
     const original=el('div','original');
-    original.append(el('strong','',card.page?msg('Pagina ','Page ')+card.page:msg('Appunti','Notes')),el('span','',card.text));
+    original.append(el('strong','',source),el('span','',card.text));
     const sync=()=>{
-      fields.hidden=original.hidden=!include.checked;
+      fields.hidden=original.hidden=printCard.hidden=!include.checked;
       review.update(index,{include:include.checked});
       refresh();
     };
@@ -124,14 +132,14 @@ export function editor(root,cards,en=false) {
     restore.onclick=()=>{
       review.reset(index);
       include.checked=true;
-      front.value=card.prompt;
-      back.value=card.answer;
+      front.value=printFront.textContent=card.prompt;
+      back.value=printBack.textContent=card.answer;
       for(const field of [front,back]) field.setAttribute('aria-invalid','false');
       sync();
       front.focus();
     };
     box.append(caption,fields,original);
-    root.append(box);
+    root.append(box,printCard);
   });
   refresh();
   return review;
