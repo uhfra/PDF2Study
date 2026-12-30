@@ -1016,13 +1016,17 @@ function summaryView() {
   };
   work.append(row(element('h3','Passaggi chiave'),select),...material.summary.map(extract));
 }
+// Matching keys are lowercase. Show three-letter acronyms the way the sentence spells them.
+function relatedWords(item) {
+  return item.related.map(key=>key.length===3 ? item.terms.find(t=>t.key===key).word : key);
+}
 function mapView() {
   work.append(element('h3','Mappa delle associazioni'),
     element('p','Apri una parola per vedere la frase che la collega alle altre.','hint'));
   for (const item of material.map) {
     const details = element('details',undefined,'branch');
     const title = element('summary',item.answer+'  →  ');
-    for (const key of item.related) title.append(element('span',key));
+    for (const word of relatedWords(item)) title.append(element('span',word));
     details.append(title,extract(item));
     work.append(details);
   }
@@ -1123,7 +1127,7 @@ function render(focusSelector) {
 function saveNotes() {
   const lines=[$('title').textContent,'','SINTESI',...material.summary.map(s=>'['+source(s)+'] '+s.text),
     '','FLASHCARD',...material.cards.map(c=>c.prompt+'\n→ '+c.answer+' ('+source(c)+')\n'),
-    'MAPPA',...material.map.map(c=>c.answer+' → '+c.related.join(', ')+' ('+source(c)+')')];
+    'MAPPA',...material.map.map(c=>c.answer+' → '+relatedWords(c).join(', ')+' ('+source(c)+')')];
   downloadText('PDF2Study-appunti.txt',lines.join('\n'));
 }
 modes.forEach((label,i)=>$('modes').append(button(label,()=>choose(i))));
