@@ -309,6 +309,27 @@ test('indented bullets stay separate and preserve page references', () => {
   }
 });
 
+test('bullet boundaries match across CR, LF and CRLF line breaks', () => {
+  const first = 'Roots absorb water from the soil';
+  for (const separator of ['\r', '\n', '\r\n']) {
+    for (const bullet of ['•', '▪']) {
+      const second = `${bullet} Leaves convert sunlight into energy`;
+      for (const indent of ['', '  ', '\t']) {
+        const {summary, cards} = study([{page:3, text:first+separator+indent+second}]);
+        assert.deepEqual(summary.map(s => [s.text,s.page]), [[first,3],[second,3]]);
+        assert.deepEqual(cards.map(c => [c.text,c.page]), [[first,3],[second,3]]);
+      }
+    }
+  }
+});
+
+test('ordinary line wraps match across line-ending styles', () => {
+  for (const separator of ['\r', '\n', '\r\n']) {
+    const {summary} = study([{page:3,text:'Roots absorb water'+separator+'  from the soil'}]);
+    assert.deepEqual(summary.map(s => [s.text,s.page]), [['Roots absorb water from the soil',3]]);
+  }
+});
+
 test('ordinary wrapped prose stays together', () => {
   const text = 'La fotosintesi produce\n  ossigeno nelle piante';
   const {summary} = study([{page:3, text}]);
