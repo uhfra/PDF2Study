@@ -144,6 +144,53 @@ test('map controls follow individual toggles and keep keyboard focus',()=>{
   assert.equal(toggle.textContent,'Apri tutti i passaggi');
   assert.equal(focused,toggle);
 });
+function pasteBlocked(notes,text) {
+  let cancelled=false;
+  notes.onpaste({
+    clipboardData:{getData:type=>type==='text/plain'?text:''},
+    preventDefault(){cancelled=true;}
+  });
+  return cancelled;
+}
+test('the notes limit is visible and the status can announce a rejected paste',()=>{
+  assert.match(markup,/<textarea[^>]*id="notes"[^>]*aria-describedby="notesLimit"/);
+  assert.match(markup,/id="notesLimit">Massimo 500\.000 caratteri\./);
+  assert.match(markup,/<p id="status" role="status"><\/p>/);
+});
+
+test('pasting at the limit is native, but one extra character leaves the notes intact',()=>{
+  const notes=get('notes');
+  get('textTab').onclick();
+  notes.maxLength=Number(markup.match(/id="notes"[^>]*maxlength="(\d+)"/)[1]);
+  assert.equal(notes.maxLength,500000);
+  notes.value='';
+  notes.selectionStart=notes.selectionEnd=0;
+  assert.equal(pasteBlocked(notes,'a'.repeat(500000)),false);
+  assert.equal(pasteBlocked(notes,'a'.repeat(500001)),true);
+  assert.equal(notes.value,'');
+  assert.match(get('status').textContent,/Appunti invariati/);
+  assert.equal(get('status').className,'error');
+  assert.equal(focused,notes);
+  notes.oninput();
+  assert.equal(get('status').textContent,'');
+});
+
+test('paste counts replaced text, normalized newlines and UTF-16 units',()=>{
+  const notes=get('notes');
+  notes.maxLength=500000;
+  const original='a'.repeat(notes.maxLength);
+  notes.value=original;
+  notes.selectionStart=10;
+  notes.selectionEnd=13;
+  assert.equal(pasteBlocked(notes,'A\r\nB'),false);
+  assert.equal(pasteBlocked(notes,'A🌱'),false);
+  assert.equal(pasteBlocked(notes,'A🌱B'),true);
+  assert.equal(notes.value,original);
+  assert.deepEqual([notes.selectionStart,notes.selectionEnd],[10,13]);
+  get('pdfTab').onclick();
+  assert.equal(get('status').textContent,'');
+  notes.value='';
+});
 
 test('pasting text handles missing content and small decks',()=>{
   get('textTab').onclick();

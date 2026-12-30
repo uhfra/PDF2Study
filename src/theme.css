@@ -48,7 +48,7 @@ button:disabled{opacity:.55;cursor:default}
 textarea{width:100%;resize:vertical;font:inherit;color:var(--ink);padding:14px;background:#fcfdfb;border:1px solid #becdc3;border-radius:7px}
 #notes{flex:1;min-height:200px}
 #start{align-self:flex-end}
-#status{margin-top:12px;font-size:15px}
+#status:not(:empty){margin-top:12px;font-size:15px}
 .error{color:#a53626}
 .lesson{background:#e8efdf;border-left:1px solid #d5dfcc;justify-content:center}
 .eyebrow,.source{font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#44644d}
