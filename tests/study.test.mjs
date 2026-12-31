@@ -296,7 +296,7 @@ test('preserves ordinary spaces and paragraph boundaries', () => {
 });
 
 test('indented bullets stay separate and preserve page references', () => {
-  for (const bullet of ['•', '▪']) {
+  for (const bullet of ['•', '▪', '–']) {
     for (const indent of ['  ', '\t']) {
       const first = `${bullet} La fotosintesi produce ossigeno`;
       const second = `${bullet} Il nucleo contiene cromosomi`;
@@ -317,6 +317,18 @@ test('indented bullets stay separate and preserve page references', () => {
       assert.ok(cards.every(c => c.page === 7));
     }
   }
+});
+
+test('wrapped lines and inline en dashes stay in the same sentence', () => {
+  const text = 'The route between Paris – Lyon spans\nseveral regions in France';
+  const {summary} = study([{page:3, text}]);
+  assert.deepEqual(summary.map(s => s.text), [text.replace('\n', ' ')]);
+});
+
+test('a leading en dash without whitespace is not a list marker', () => {
+  const text = 'The measured winter temperature reached\n–15 degrees overnight';
+  const {summary} = study([{page:3, text}]);
+  assert.deepEqual(summary.map(s => s.text), [text.replace('\n', ' ')]);
 });
 
 test('bullet boundaries match across CR, LF and CRLF line breaks', () => {
