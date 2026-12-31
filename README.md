@@ -22,14 +22,18 @@ If the offline editor helps you study, **star this repository** to find it again
 
 ## Make your first contribution
 
-Pick one of these tasks. The first two include a command you can run from a fresh checkout.
+New to the project? Start with a small, reproducible bug in the JavaScript engine. Each task below includes sample input and a concrete expected result. No personal PDF, API key or frontend setup is needed.
 
-| Task | What to check | Start here |
+| Available task | What to check | Start here |
 | --- | --- | --- |
-| [Pasted lists (#67)](https://github.com/uhfra/PDF2Study/issues/67) | Two bullet-separated facts should stay separate on every platform. | [Sentence splitting](src/study.mjs) |
-| [English abbreviations (#68)](https://github.com/uhfra/PDF2Study/issues/68) | Keep “The U.S.” in front of a department name without joining unrelated sentences. | [Sentence splitting](src/study.mjs) |
-| [PDF cleanup (#69)](https://github.com/uhfra/PDF2Study/issues/69) | Simulate a failed import and check that the reader releases the page. Tests only. | [Reader tests](tests/study.test.mjs) |
-| [Scientific terms (#53)](https://github.com/uhfra/PDF2Study/issues/53) | Keep RNA uppercase in both the concept map and the downloaded notes. | [Try the example](https://pdf2study.fitpier2.chatgpt.site/try.html#53) |
+| [Invisible card answers (#74)](https://github.com/uhfra/PDF2Study/issues/74) | Reject answers containing only invisible formatting characters. | [Review tests](tests/review.test.mjs) |
+| [Unspaced bullets (#75)](https://github.com/uhfra/PDF2Study/issues/75) | Avoid duplicate study material when a PDF omits the space after a bullet. | [Study tests](tests/study.test.mjs) |
+| [Dash lists (#73)](https://github.com/uhfra/PDF2Study/issues/73) | Keep separate facts in an en-dash list. | [Sentence splitting](src/study.mjs) |
+| [Soft-hyphen line breaks (#76)](https://github.com/uhfra/PDF2Study/issues/76) | Rejoin PDF words split by a soft hyphen and CR-only line ending. | [Text cleanup](src/study.mjs) |
+
+For a quick start, use Node.js 22.13+ and run `npm install`, then `node --test tests/review.test.mjs` or `node --test tests/study.test.mjs` from the checkout. Add a regression test with invented study text, make the smallest fix, and open a draft PR if you want feedback before finishing.
+
+Other active discussions: [CLI integration (#12)](https://github.com/uhfra/PDF2Study/issues/12), [mobile accessibility (#39)](https://github.com/uhfra/PDF2Study/issues/39), [English abbreviations (#68)](https://github.com/uhfra/PDF2Study/issues/68), and [PDF cleanup (#69)](https://github.com/uhfra/PDF2Study/issues/69). Contributors have already expressed interest in these; check the discussion before taking any of that work.
 
 Check the latest comments and [open pull requests](https://github.com/uhfra/PDF2Study/pulls) before starting. Leave a short note on the issue with your plan, in English or Italian.
 
