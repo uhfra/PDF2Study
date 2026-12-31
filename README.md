@@ -26,14 +26,13 @@ New to the project? Start with a small, reproducible bug in the JavaScript engin
 
 | Available task | What to check | Start here |
 | --- | --- | --- |
-| [Invisible card answers (#74)](https://github.com/uhfra/PDF2Study/issues/74) | Reject answers containing only invisible formatting characters. | [Review tests](tests/review.test.mjs) |
 | [Unspaced bullets (#75)](https://github.com/uhfra/PDF2Study/issues/75) | Avoid duplicate study material when a PDF omits the space after a bullet. | [Study tests](tests/study.test.mjs) |
-| [Dash lists (#73)](https://github.com/uhfra/PDF2Study/issues/73) | Keep separate facts in an en-dash list. | [Sentence splitting](src/study.mjs) |
-| [Soft-hyphen line breaks (#76)](https://github.com/uhfra/PDF2Study/issues/76) | Rejoin PDF words split by a soft hyphen and CR-only line ending. | [Text cleanup](src/study.mjs) |
 
 For a quick start, use Node.js 22.13+ and run `npm install`, then `node --test tests/review.test.mjs` or `node --test tests/study.test.mjs` from the checkout. Add a regression test with invented study text, make the smallest fix, and open a draft PR if you want feedback before finishing.
 
-Other active discussions: [CLI integration (#12)](https://github.com/uhfra/PDF2Study/issues/12), [mobile accessibility (#39)](https://github.com/uhfra/PDF2Study/issues/39), [English abbreviations (#68)](https://github.com/uhfra/PDF2Study/issues/68), and [PDF cleanup (#69)](https://github.com/uhfra/PDF2Study/issues/69). Contributors have already expressed interest in these; check the discussion before taking any of that work.
+Recent contribution: [#77](https://github.com/uhfra/PDF2Study/pull/77) repaired en-dash list boundaries, with regression cases for wrapped prose and negative temperatures.
+
+Other active discussions: [invisible card answers (#74)](https://github.com/uhfra/PDF2Study/issues/74) (PR under review), [soft-hyphen line breaks (#76)](https://github.com/uhfra/PDF2Study/issues/76), [CLI integration (#12)](https://github.com/uhfra/PDF2Study/issues/12), [mobile accessibility (#39)](https://github.com/uhfra/PDF2Study/issues/39), [English abbreviations (#68)](https://github.com/uhfra/PDF2Study/issues/68), and [PDF cleanup (#69)](https://github.com/uhfra/PDF2Study/issues/69). Contributors have already expressed interest in these; check the discussion before taking any of that work.
 
 Check the latest comments and [open pull requests](https://github.com/uhfra/PDF2Study/pulls) before starting. Leave a short note on the issue with your plan, in English or Italian.
 
