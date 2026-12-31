@@ -251,8 +251,8 @@ test('PDF library preserves caller buffers and returns portable page references'
   assert.deepEqual(result.cards.map(c=>c.page),[1,2]);
   assert.deepEqual(result,JSON.parse(JSON.stringify(result)));
 });
-test('repairs soft hyphens across LF and CRLF line breaks', () => {
-  for (const newline of ['\n', '\r\n']) {
+test('repairs soft hyphens across LF, CRLF and CR line breaks', () => {
+  for (const newline of ['\n', '\r\n', '\r']) {
     const text = `Le piante producono ossi\u00ad${newline}geno durante la fotosintesi.`;
     const {summary} = study([{page: 7, text}]);
 
@@ -261,6 +261,12 @@ test('repairs soft hyphens across LF and CRLF line breaks', () => {
       [['Le piante producono ossigeno durante la fotosintesi.', 7]]
     );
   }
+});
+
+test('CR-only wraps preserve separate words and visible hyphens', () => {
+  const text = 'The long-term forecast shows\rsteady temperatures overnight.';
+  const {summary} = study([{page: 3, text}]);
+  assert.equal(summary[0].text, 'The long-term forecast shows steady temperatures overnight.');
 });
 
 test('repairs soft hyphens before indented continuations', () => {
