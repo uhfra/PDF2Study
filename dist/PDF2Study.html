@@ -604,7 +604,7 @@ function joinRuns(items) {
 }
 
 function statementKey(line) {
-  const body = line.replace(/\s+/g, ' ').trim().replace(/^[•▪] /u, '').replace(/[.!…]+$/u, '');
+  const body = line.replace(/\s+/g, ' ').trim().replace(/^[•▪] ?/u, '').replace(/[.!…]+$/u, '');
   return body.endsWith('?') ? body.replace(/[.!…?]+$/u, '') + '?' : body;
 }
 

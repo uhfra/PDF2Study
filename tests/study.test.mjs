@@ -410,10 +410,10 @@ test('a repeated statement with a leading bullet keeps the first passage and its
   }
 });
 
-test('only one leading bullet followed by a space is ignored when comparing',()=>{
+test('only one leading bullet is ignored when comparing',()=>{
   const plain = 'Leaves absorb sunlight during photosynthesis.';
   for (const other of [
-    '•Leaves absorb sunlight during photosynthesis.',
+    '••Leaves absorb sunlight during photosynthesis.',
     '• • Leaves absorb sunlight during photosynthesis.',
     '- Leaves absorb sunlight during photosynthesis.',
     'Leaves absorb • sunlight during photosynthesis.',
@@ -426,4 +426,20 @@ test('only one leading bullet followed by a space is ignored when comparing',()=
   const values = ['• 5 degrees slow the chemical reaction.','• -5 degrees slow the chemical reaction.'];
   const {summary} = study(values.map((text,i)=>({page:i+1,text})));
   assert.deepEqual(summary.map(s=>s.text),values);
+});
+
+test('a repeated statement with a spaceless leading bullet deduplicates while preserving display text and page',()=>{
+  const plain = 'Chlorophyll absorbs sunlight inside chloroplasts.';
+  for (const bullet of ['•','▪']) {
+    const spaceless = `${bullet}${plain}`;
+    const samePage = study([{page:3,text:`${plain}\n\n${spaceless}`}]);
+    assert.deepEqual(samePage.summary.map(s=>[s.text,s.page]),[[plain,3]]);
+    assert.deepEqual(samePage.cards.map(c=>[c.text,c.page]),[[plain,3]]);
+
+    for (const [first,second] of [[plain,spaceless],[spaceless,plain],[`${bullet} ${plain}`,spaceless]]) {
+      const {summary,cards} = study([{page:2,text:first},{page:7,text:second}]);
+      assert.deepEqual(summary.map(s=>[s.text,s.page]),[[first,2]]);
+      assert.ok(cards.length>0 && cards.every(c=>c.text===first && c.page===2));
+    }
+  }
 });
