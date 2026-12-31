@@ -9,7 +9,7 @@ export async function previewPdf(pdfjs,bytes,{onProgress,summarySize=6,pageRange
   return createDeck(pages,{summarySize});
 }
 
-export const cleanText=s=>s.replace(/^[\s\u200B]+|[\s\u200B]+$/g,'');
+export const cleanText=s=>/^[\s\u200B-\u200D\u2060]*$/.test(s) ? '' : s.replace(/^[\s\u200B]+|[\s\u200B]+$/g,'');
 
 export function reviewCards(cards) {
   const originals=cards.map(({prompt,answer,page,text})=>({prompt,answer,page,text}));

@@ -115,6 +115,25 @@ test('the character limit spans all selected pages',async()=>{
   await assert.rejects(previewPdf(pdfjs,new Uint8Array(),{pageRange:{start:2,end:3}}),/troppo lungo/);
   assert.deepEqual(events,[['read',2],['cleanup',2],['read',3],['cleanup',3],['destroy']]);
 });
+test('joiners alone cannot fill either side of a card',()=>{
+  for (const field of ['prompt','answer']) {
+    for (const value of ['\u2060','\u200C','\u200D',' \u200B\t\u200C\u2060\n\u200D ']) {
+      const review=reviewCards(source);
+      review.update(0,{[field]:value});
+      assert.equal(review.invalidIndex,0);
+      assert.throws(()=>review.result(),/Empty/);
+    }
+  }
+});
+
+test('joiners in nonempty card text survive export',()=>{
+  const prompt='A\u2060B';
+  const answer='\u0645\u06CC\u200C\u0631\u0648\u0645';
+  const [card]=reviewCards([{prompt,answer}]).result();
+  assert.equal(card.front,prompt);
+  assert.equal(card.back,answer);
+});
+
 test('blank answers or prompts containing U+200B are rejected unless excluded, while meaningful text stays intact',()=>{
   const review=reviewCards(source);
   review.update(0,{answer:' \u200B \t\u200B '});
