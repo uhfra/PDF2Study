@@ -5,6 +5,12 @@ import {dirname,join} from 'node:path';
 const require = createRequire(import.meta.url);
 const dist = dirname(require.resolve('pdfjs-dist/package.json'));
 const read = file => readFileSync(file, 'utf8');
+const template = read('src/index.html');
+for (const marker of ['/*THEME*/', 'LICENSES_HERE', '/*BUNDLE*/']) {
+  if (template.split(marker).length !== 2) {
+    throw new Error('Expected exactly one '+marker+' placeholder in src/index.html');
+  }
+}
 const readModule = file => readFileSync(join(dist,'legacy','build',file)).toString('base64');
 const licenses = read('LICENSE')+'\nPDF.js by Mozilla Foundation\n'+read(join(dist,'LICENSE'));
 const reader = `
@@ -26,7 +32,7 @@ function loadReader() {
 const inline=name=>read('src/'+name+'.mjs').replace(/^import [^\n]+;[ \t]*$/gm,'');
 const bundle = ['study','deck','review','editor'].map(inline).concat(reader,inline('app')).join('\n');
 if (/<\/script/i.test(bundle)) throw Error('Unexpected HTML closing tag in JavaScript');
-const result = read('src/index.html')
+const result = template
   .replace('/*THEME*/',()=>read('src/theme.css'))
   .replace('LICENSES_HERE',()=>licenses.replaceAll('&','&amp;').replaceAll('<','&lt;'))
   .replace('/*BUNDLE*/',()=>bundle);
