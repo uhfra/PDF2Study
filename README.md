@@ -22,19 +22,21 @@ If the offline editor helps you study, **star this repository** to find it again
 
 ## Make your first contribution
 
-New to the project? Start with a small, reproducible bug in the JavaScript engine. Each task below includes sample input and a concrete expected result. No personal PDF, API key or frontend setup is needed.
+New to PDF2Study? Pick a small, reproducible task below. You don't need an API key, personal PDF or frontend setup to work on the JavaScript engine. Check recent issue comments and [open pull requests](https://github.com/uhfra/PDF2Study/pulls) before starting; some existing discussions may already have volunteers.
 
-| Available task | What to check | Start here |
+| Open task | What to check | Start here |
 | --- | --- | --- |
-| [Unspaced bullets (#75)](https://github.com/uhfra/PDF2Study/issues/75) | Avoid duplicate study material when a PDF omits the space after a bullet. | [Study tests](tests/study.test.mjs) |
+| [Paragraph boundaries (#83)](https://github.com/uhfra/PDF2Study/issues/83) | Prevent visible-hyphen repair from joining separate paragraphs. | [Study tests](tests/study.test.mjs) |
+| [PDF cleanup (#69)](https://github.com/uhfra/PDF2Study/issues/69) | Verify PDF resources are released on extraction errors. | [Issue discussion](https://github.com/uhfra/PDF2Study/issues/69) |
+| [Mobile accessibility (#39)](https://github.com/uhfra/PDF2Study/issues/39) | Try the review screen with a mobile screen reader and report concrete barriers. | [Review demo](https://pdf2study.fitpier2.chatgpt.site/#review) |
+| [CLI integration (#12)](https://github.com/uhfra/PDF2Study/issues/12) | Discuss adding JSON output to the CLI example. | [CLI example](examples/flashcards.mjs) |
+| [English abbreviations (#68)](https://github.com/uhfra/PDF2Study/issues/68) | Preserve sentence boundaries around U.S. abbreviations. | [Study tests](tests/study.test.mjs) |
 
 For a quick start, use Node.js 22.13+ and run `npm install`, then `node --test tests/review.test.mjs` or `node --test tests/study.test.mjs` from the checkout. Add a regression test with invented study text, make the smallest fix, and open a draft PR if you want feedback before finishing.
 
-Recent contribution: [#77](https://github.com/uhfra/PDF2Study/pull/77) repaired en-dash list boundaries, with regression cases for wrapped prose and negative temperatures.
+Recent community fixes: [#80](https://github.com/uhfra/PDF2Study/pull/80) avoids duplicate bullet statements, and [#79](https://github.com/uhfra/PDF2Study/pull/79) repairs soft-hyphen breaks in CR-only text.
 
-Other active discussions: [invisible card answers (#74)](https://github.com/uhfra/PDF2Study/issues/74) (PR under review), [soft-hyphen line breaks (#76)](https://github.com/uhfra/PDF2Study/issues/76), [CLI integration (#12)](https://github.com/uhfra/PDF2Study/issues/12), [mobile accessibility (#39)](https://github.com/uhfra/PDF2Study/issues/39), [English abbreviations (#68)](https://github.com/uhfra/PDF2Study/issues/68), and [PDF cleanup (#69)](https://github.com/uhfra/PDF2Study/issues/69). Contributors have already expressed interest in these; check the discussion before taking any of that work.
-
-Check the latest comments and [open pull requests](https://github.com/uhfra/PDF2Study/pulls) before starting. Leave a short note on the issue with your plan, in English or Italian.
+Leave a short note on the relevant issue with your plan, in English or Italian. If someone is already working on a task, choose a different one or help review a proposed fix.
 
 [Browse beginner issues](https://github.com/uhfra/PDF2Study/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee+label%3A%22good+first+issue%22) · [Setup and tests](CONTRIBUTING.md#english) · [See a merged fix with regression tests (#60)](https://github.com/uhfra/PDF2Study/pull/60)
 
