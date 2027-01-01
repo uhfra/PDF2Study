@@ -110,6 +110,14 @@ test('failed text extraction releases the selected page and the document',async(
   await assert.rejects(previewPdf(pdfjs,new Uint8Array(),{pageRange:{start:2,end:3}}),/text failed/);
   assert.deepEqual(events,[['read',2],['cleanup',2],['destroy']]);
 });
+test('a failed text extraction rejects with the original error object',async()=>{
+  const failure=Error('text failed');
+  const {pdfjs}=trackingReader(()=>{throw failure;});
+  await assert.rejects(previewPdf(pdfjs,new Uint8Array()),error=>{
+    assert.equal(error,failure);
+    return true;
+  });
+});
 test('the character limit spans all selected pages',async()=>{
   const {pdfjs,events}=trackingReader(page=>'a'.repeat(page===2?250000:250001));
   await assert.rejects(previewPdf(pdfjs,new Uint8Array(),{pageRange:{start:2,end:3}}),/troppo lungo/);
