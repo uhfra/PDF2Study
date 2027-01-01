@@ -112,6 +112,50 @@ test('demo, study modes, quiz retry and reset',()=>{
   assert.equal(get('desk').hidden,true);
   assert.equal(get('work').children.length,0);
 });
+test('new document confirms discarding edited or excluded review cards',t=>{
+  const prompts=[];
+  let allow=false;
+  window.confirm=message=>{prompts.push(message); return allow;};
+  t.after(()=>{delete window.confirm;});
+  get('sample').onclick();
+  const title=get('title').textContent;
+  get('reviewButton').onclick();
+  const root=get('reviewRoot');
+  const draft=root.querySelector('textarea');
+  const included=checkboxes(root)[1];
+  draft.value='Modifica di prova';
+  draft.oninput();
+  included.checked=false;
+  included.onchange();
+  get('backToStudy').onclick();
+
+  get('reset').onclick();
+  assert.equal(prompts.length,1);
+  assert.match(prompts[0],/modifiche non salvate/);
+  assert.equal(get('desk').hidden,false);
+  assert.equal(get('title').textContent,title);
+  assert.equal(focused,get('reset'));
+  get('reviewButton').onclick();
+  assert.equal(root.querySelector('textarea'),draft);
+  assert.equal(draft.value,'Modifica di prova');
+  assert.equal(included.checked,false);
+
+  get('backToStudy').onclick();
+  allow=true;
+  get('reset').onclick();
+  assert.equal(prompts.length,2);
+  assert.equal(get('desk').hidden,true);
+  assert.equal(get('home').hidden,false);
+  assert.equal(root.children.length,0);
+  assert.equal(focused,get('drop'));
+  get('sample').onclick();
+  get('reviewButton').onclick();
+  get('backToStudy').onclick();
+  get('reset').onclick();
+  assert.equal(prompts.length,2,'unchanged drafts do not require confirmation');
+  assert.equal(get('home').hidden,false);
+});
+
 test('map controls follow individual toggles and keep keyboard focus',()=>{
   get('sample').onclick();
   select(4);

@@ -1258,6 +1258,10 @@ $('start').onclick=()=>pasted(notes.value,'I miei appunti');
 $('info').onclick=()=>$('about').showModal();
 $('save').onclick=saveNotes;
 $('reset').onclick=()=>{
+  if (activeReview?.hasChanges && !window.confirm('Aprire un nuovo documento e perdere le modifiche non salvate alle flashcard?')) {
+    $('reset').focus();
+    return;
+  }
   pages=material=sessions=activeReview=null;
   $('reviewRoot').replaceChildren();
   work.replaceChildren();
