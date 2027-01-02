@@ -251,6 +251,30 @@ test('PDF library preserves caller buffers and returns portable page references'
   assert.deepEqual(result.cards.map(c=>c.page),[1,2]);
   assert.deepEqual(result,JSON.parse(JSON.stringify(result)));
 });
+test('visible hyphens preserve paragraph boundaries', () => {
+  for (const newline of ['\n', '\r\n', '\r']) {
+    assert.equal(clean(`carbon-${newline}${newline}nitrogen`), `carbon-${newline}${newline}nitrogen`);
+    assert.equal(clean(`carbon-\t${newline} \t${newline}\tnitrogen`), `carbon- ${newline} ${newline} nitrogen`);
+  }
+});
+test('visible hyphens still repair individual wrapped words', () => {
+  for (const newline of ['\n', '\r\n']) {
+    assert.equal(clean(`velo-${newline}cità`), 'velocità');
+    assert.equal(clean(`velo-\t ${newline}\t cità`), 'velocità');
+  }
+  assert.equal(clean('long-term'), 'long-term');
+  assert.equal(clean('prima-\nDopo'), 'prima-\nDopo');
+  assert.equal(clean('velo-\r\tcità'), 'velo-\r cità');
+});
+test('PDF text runs with a visible hyphen keep separate paragraphs in study material', () => {
+  const first = 'Mineral particles provide color-';
+  const second = 'rich sediments accumulate beside rivers.';
+  const text = readLines([run(first,40,720,150), run(second,40,690,180)]);
+  assert.equal(text, first+'\n\n'+second);
+  const {summary,cards} = study([{text,page:7}]);
+  assert.deepEqual(summary.map(s=>[s.text,s.page]), [[first,7],[second,7]]);
+  assert.deepEqual(cards.map(c=>[c.text,c.page]), [[first,7],[second,7]]);
+});
 test('repairs soft hyphens across LF, CRLF and CR line breaks', () => {
   for (const newline of ['\n', '\r\n', '\r']) {
     const text = `Le piante producono ossi\u00ad${newline}geno durante la fotosintesi.`;
